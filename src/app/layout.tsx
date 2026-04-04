@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import "./globals.css";
 import { Providers } from "@/lib/providers";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -21,8 +20,18 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const VERCEL_ANALYTICS_ID = process.env.NEXT_PUBLIC_VERCEL_ANALYTICS_ID;
   return (
     <html lang="en">
+      <head>
+        {VERCEL_ANALYTICS_ID ? (
+          <script
+            async
+            data-website-id={VERCEL_ANALYTICS_ID}
+            src="https://analytics.vercel-insights.com/script.js"
+          ></script>
+        ) : null}
+      </head>
       <body className={inter.className}>
         <Providers>{children}</Providers>
       </body>

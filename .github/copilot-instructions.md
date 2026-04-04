@@ -84,115 +84,54 @@ All components in `src/components/` are:
 - **Typed**: Full TypeScript with proper type definitions in `src/types/global.d.ts`
 
 **Component Manifest:**
-```tsx
-Hero.tsx              // Animated hero with floating logos, stats counter
-TokenInfo.tsx         // Live token data table from contract
-WalletConnect.tsx     // MetaMask integration, balance display
-RoutingSection.tsx    // Swap routes visualization with crypto logos
-TransparencySection.tsx // Feature cards grid (Security, Transparency, etc.)
-USDOXCare.tsx         // Community initiative section
-Footer.tsx            // Social links, contact info
-```
+# Copilot / AI Agent Instructions — USDOX Landing
 
-**Reuse Pattern:**
-```tsx
-import Hero from '@/components/Hero';  // Using @/* alias
-import TokenInfo from '../components/TokenInfo';  // Relative path also works
-```
+Short, actionable guide to be productive in this repository. Focus: make safe, minimal edits that follow the project's multi-version structure.
 
-## Development Workflows
+1) Big picture
+- Primary app: Version 1 (React + Next.js) — source in `src/app/page.tsx` and component library in `src/components/`.
+- Static HTML variants live in `src/app/index.html` and `src/app/light-theme.html` (Version 2 & 4). These are standalone and can be opened directly.
+- Component library (Version 3) is in `src/components/` and is used by the primary Next.js page.
 
-### Commands
-```bash
-npm run dev      # Start dev server (localhost:3000) - runs Version 1
-npm run build    # Production build (validates all React components)
-npm run start    # Serve production build
-npm run lint     # Run ESLint on all TypeScript files
-```
+2) Safety rules (must follow)
+- Do not upgrade or change core frameworks/versions (Next.js, React, TypeScript) unless explicitly requested.
+- Do not add new top-level dependencies. Use existing stack: ethers.js, framer-motion, tailwind, react-icons.
+- Preserve existing public assets and contract address: `0x7BeB51807E3c8BdB10A2868bD51c2D9E1764925D`.
+- Avoid global refactors — make minimal, local edits preserving existing patterns and file/layout structure.
 
-**Critical:** `npm run dev` serves Version 1 (`src/app/page.tsx`), NOT the HTML files. To view HTML versions, open them directly in browser or serve via static file server.
+3) Where to edit for common tasks
+- Add UI/animations or feature work: edit or add components under `src/components/` and import them in `src/app/page.tsx`.
+- Quick static content or HTML-only fixes: edit `src/app/index.html` or `src/app/light-theme.html` directly.
+- Token/ABI data: `contracts/twusd/abi.json` and `tokens/twusd/token-info.json`.
 
-### Path Aliases
-TypeScript configured with `@/*` alias → `src/*` in `tsconfig.json`:
-```tsx
-import Hero from '@/components/Hero';  // ✅ Resolves to src/components/Hero.tsx
-```
+4) Project-specific patterns and examples
+- Client components MUST include "use client" at top when using window, ethers, or framer-motion.
+	Example:
+	import { ethers } from 'ethers';
+	// provider: const provider = new ethers.BrowserProvider(window.ethereum)
+	// format: ethers.formatUnits(value, 6)
+- Use the `@/*` import alias to reference `src/` files (configured in `tsconfig.json`).
+- Tailwind utilities are used for styling in React components; static HTML files use inline styles.
 
-## Conventions & Patterns
+5) Dev & debug commands
+- npm run dev      # starts Next dev (serves Version 1 at localhost:3000)
+- npm run build    # production build
+- npm run start    # serve production build
+- npm run lint     # run ESLint (flat config in eslint.config.mjs)
 
-### Styling Approach (Version-Specific!)
-**Version 1 (React):** Tailwind CSS 4 with utility classes
-- Uses PostCSS configuration in `postcss.config.mjs`
-- Global styles in `src/app/globals.css` with `@import "tailwindcss"`
-- Custom gradients: `bg-gradient-to-br from-blue-600 to-purple-700`
+6) Integration points & gotchas
+- Web3: components use ethers v6 — prefer BrowserProvider and formatUnits with 6 decimals for TWUSD.
+- Logo path differences: React uses `/theusdox-usdo-logo.png` (public/) while legacy HTML uses `assets/logos/*2.png`.
+- HTML files reference a PDF `TWUSD-Token-Disclosure.pdf` that may be missing; add to `public/` if needed.
 
-**Version 2 & 4 (HTML):** Inline `<style>` tag with custom CSS
-- Dark theme: `#0b0d10` (background), `#60a5fa` (links), `#f9fafb` (headings)
-- CSS animations: `@keyframes fadeIn`, `@keyframes float`, `@keyframes bounce`
-- No Tailwind usage in HTML files
+7) Files to review when taking a task
+- `src/app/page.tsx`, `src/components/*` — primary UI
+- `src/app/index.html`, `src/app/light-theme.html` — standalone HTML variants
+- `contracts/twusd/abi.json`, `tokens/twusd/token-info.json` — on-chain integration data
+- `postcss.config.js`, `tailwind.config.ts`, `eslint.config.mjs` — build/lint behavior
 
-### HTML Structure (Version 2 & 4 Only)
-Sections follow semantic pattern:
-1. Hero with logos and CTAs
-2. Token information card with contract details table
-3. Live dashboard with wallet connection
-4. Supported routing visualization
-5. Transparency/Legal sections
-6. Footer with social links
+8) Completion criteria (practical)
+- For component work: `npm run dev` loads without console errors and UI reflects changes in `src/app/page.tsx`.
+- For HTML edits: open `src/app/index.html` in a browser; totalSupply() must load on page load (when possible) and wallet connect returns balance.
 
-### Web3 Patterns (ALL Versions)
-**Version 1 (React):**
-```tsx
-import { ethers } from "ethers";
-const provider = new ethers.BrowserProvider(window.ethereum);
-const contract = new ethers.Contract(CONTRACT, ABI, provider);
-const balance = await contract.balanceOf(address);
-const formatted = ethers.formatUnits(balance, 6);  // TWUSD uses 6 decimals
-```
-
-**Version 2/4 (HTML):**
-- ethers.js loaded via CDN: `https://cdn.jsdelivr.net/npm/ethers@6.10.0/dist/ethers.umd.min.js`
-- Initialize provider on page load to fetch `totalSupply()`
-- Wallet connection on user action with `eth_requestAccounts`
-- Global `ethers` object available from CDN
-
-## Integration Points
-
-### External Dependencies
-- Etherscan for contract verification links
-- MetaMask/Web3 wallets for user interaction
-- External crypto logo CDN: `cryptologos.cc`
-- **PDF disclosure:** `TWUSD-Token-Disclosure.pdf` - ⚠️ **Referenced in HTML but not in repo** - needs to be created and added to `public/` folder
-
-### Social Links
-- Website: theusdox.com
-- GitHub: github.com/VKATHUSHAN  
-- X (Twitter): @TheUSDOXs
-- Email: hello@theusdox.com
-
-## Important Notes
-
-- **Multi-version architecture** - choose the right version for the task
-- **Version 1 is production** - React/Next.js runs on `npm run dev`
-- **Version 2/4 are standalone** - HTML files work without build process
-- **Version 3 is a library** - import components into any Next.js page
-- Token routing integrations are placeholders ("under development, no liquidity guarantees")
-- Legal disclaimers clarify no affiliation with Tether/Circle
-- All versions share same contract address: `0x7BeB51807E3c8BdB10A2868bD51c2D9E1764925D`
-
-## Common Issues & Solutions
-
-**Build Errors:**
-- If ESLint fails: Check that all components have `"use client"` directive
-- If Tailwind not working: Verify `@import "tailwindcss"` in `globals.css`
-- If ethers.js errors: Ensure `window.ethereum` check before using in client components
-
-**Version Confusion:**
-- Not seeing changes in browser? You might be editing wrong version
-- HTML versions (2/4) require direct file access, NOT `npm run dev`
-- React components (Version 1/3) need server restart after edits
-
-**Logo Path Issues:**
-- React components: Use `/theusdox-usdo-logo.png` (from public/)
-- HTML versions: Use `assets/logos/theusdox2-usdo-logo.png` (legacy path with "2" suffix)
-- Don't mix the two path conventions within same version
+If anything here is unclear or you want stricter constraints for a specific task (e.g., only edit HTML), tell me which mode to enforce and I will tighten the rules.
